@@ -224,7 +224,9 @@ const money=n=>{const s=Math.round(Math.abs(n)).toLocaleString('ru-RU');return (
    поэтому без интернета всё работает, а изменения уходят, когда связь вернётся. */
 const CFG={apiKey:"AIzaSyA9rBq1Y17jTmNpTJvTKqHN87K1QC_m2co",authDomain:"brandix-ddd9d.firebaseapp.com",projectId:"brandix-ddd9d",storageBucket:"brandix-ddd9d.firebasestorage.app",messagingSenderId:"228023152202",appId:"1:228023152202:web:dd8f40d8f01a4115e180b3"};
 const app=fb.initializeApp(CFG);
-const auth=fb.getAuth(app);
+/* Вход запоминается на устройстве: сначала IndexedDB, если её нет — localStorage. */
+let auth;try{auth=fb.initializeAuth(app,{persistence:[fb.indexedDBLocalPersistence,fb.browserLocalPersistence,fb.browserSessionPersistence],popupRedirectResolver:fb.browserPopupRedirectResolver})}catch(e){auth=fb.getAuth(app)}
+const inApp=/Telegram|Instagram|FBAN|FBAV|WhatsApp|Line\/|; wv\)/i.test(navigator.userAgent);
 let fs;try{fs=fb.initializeFirestore(app,{localCache:fb.persistentLocalCache({tabManager:fb.persistentMultipleTabManager()})})}catch(e){fs=fb.initializeFirestore(app,{})}
 let me=null,role='',ownerUid='',members=new Map(),pendingW=false,fromCache=true,unsub=[],started=false;
 const mail=()=>(me?.email||'').toLowerCase();
@@ -311,7 +313,7 @@ function start(){
 fb.getRedirectResult(auth,fb.browserPopupRedirectResolver).catch(e=>gate('Не удалось войти: '+(e.code||e.message),['glogin']));
 fb.onAuthStateChanged(auth,u=>{
   me=u;who();
-  if(!u){started=false;gate('Войдите через Google-аккаунт, который добавил администратор.',['glogin']);return}
+  if(!u){started=false;gate(inApp?'Похоже, ссылка открыта внутри Telegram, WhatsApp или Instagram — там вход не запоминается. Откройте её в Safari или Chrome (меню ⋯ → «Открыть в браузере») и установите на главный экран.':'Войдите через Google-аккаунт, который добавил администратор.',['glogin']);return}
   checkAccess();
 });
 
