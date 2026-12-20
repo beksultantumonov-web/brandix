@@ -1,62 +1,60 @@
 rules_version = '2';
-// Правила доступа Brandix. Вставьте этот текст в Firebase → Firestore Database → Rules → Publish.
+// Правила базы Brandix (учёт). Вставьте целиком в Firebase → Firestore Database → Правила → Опубликовать.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function myEmail() { return request.auth.token.email.lower(); }
+    function ownerDoc() { return get(/databases/$(database)/documents/config/owner); }
     function hasOwner() { return exists(/databases/$(database)/documents/config/owner); }
-    function isOwner() {
-      return signedIn() && hasOwner()
-        && get(/databases/$(database)/documents/config/owner).data.uid == request.auth.uid;
-    }
+    function isOwner() { return signedIn() && hasOwner() && ownerDoc().data.uid == request.auth.uid; }
     function isMember() {
-      return signedIn() && request.auth.token.email != null
-        && request.auth.token.email_verified == true
+      return signedIn() && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/members/$(myEmail()));
-    }
-    function isAdmin() {
-      return isOwner() || (isMember()
-        && get(/databases/$(database)/documents/members/$(myEmail())).data.role == 'admin');
     }
     function canUse() { return isOwner() || isMember(); }
 
-    // Владелец: назначается один раз — первым, кто нажмёт «Стать владельцем».
+    // Владелец: назначается один раз кнопкой «Стать владельцем».
     match /config/owner {
       allow read: if signedIn();
       allow create: if signedIn() && !hasOwner()
         && request.resource.data.keys().hasOnly(['uid', 'created'])
         && request.resource.data.uid == request.auth.uid;
-      allow update, delete: if false;
+      allow update: if isOwner() && request.resource.data.uid == resource.data.uid;
+      allow delete: if false;
     }
-
-    // Общие настройки (валюта): читают все в команде, меняют администраторы.
-    match /config/settings {
+    // Имена сотрудников из старого учёта.
+    match /config/legacy {
       allow read: if canUse();
-      allow write: if isAdmin();
+      allow write: if isOwner();
     }
-
-    // Команда: список по email. Добавляют и удаляют администраторы.
-    // Сотрудник может только обновить своё имя при входе.
+    // Сотрудники: документ = почта. Добавляет и убирает только владелец.
     match /members/{mail} {
       allow read: if canUse() || (signedIn() && mail == myEmail());
-      allow write: if isAdmin();
-      allow update: if isMember() && mail == myEmail()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'uid'])
-        && request.resource.data.uid == request.auth.uid;
+      allow create, delete: if isOwner();
+      allow update: if isOwner()
+        || (signedIn() && mail == myEmail()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'uid']));
     }
-
-    // Записи: доступны всем в команде.
-    match /items/{id} {
+    // Настройки компании меняет только владелец.
+    match /settings/{id} {
       allow read: if canUse();
-      allow create: if canUse() && request.resource.data.createdBy.uid == request.auth.uid
-        && request.resource.size() < 200;
-      allow update: if canUse() && request.resource.size() < 200;
-      allow delete: if canUse();
+      allow write: if isOwner();
     }
-
-    // Всё остальное закрыто.
-    match /{document=**} {
-      allow read, write: if false;
+    // Пароль владельца и закрытый раздел: только владелец.
+    match /secure/{id} {
+      allow read, write: if isOwner();
+    }
+    match /owner/{section}/{sub}/{id} {
+      allow read, write: if isOwner();
+    }
+    // Список сотрудников, заходивших в учёт.
+    match /staff/{id} {
+      allow read, write: if canUse();
+    }
+    // Рабочие записи учёта.
+    match /{col}/{id} {
+      allow read, write: if canUse()
+        && col in ['products', 'receipts', 'sales', 'adjust', 'expenses', 'reserves'];
     }
   }
 }

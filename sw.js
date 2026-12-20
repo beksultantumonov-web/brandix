@@ -1,7 +1,7 @@
 // Офлайн-работа: приложение сохраняется на устройстве и открывается без интернета.
 // При каждом изменении приложения меняйте VERSION, чтобы телефоны получили обновление.
-const VERSION = 'brandix-v2';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'firebase.js'];
+const VERSION = 'brandix-v3';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'firebase.js', 'bridge.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

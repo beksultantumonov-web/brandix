@@ -1,0 +1,22 @@
+rules_version = '2';
+// Правила хранилища фото Brandix. Вставьте целиком в Firebase → Storage → Правила → Опубликовать.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function owner() {
+      return firestore.get(/databases/(default)/documents/config/owner).data.uid == request.auth.uid;
+    }
+    function member() {
+      return request.auth.token.email_verified == true
+        && firestore.exists(/databases/(default)/documents/members/$(request.auth.token.email.lower()));
+    }
+    function canUse() { return request.auth != null && (owner() || member()); }
+
+    match /a/{file} {
+      allow read: if canUse();
+      allow create: if canUse()
+        && request.resource.size < 20 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*|application/pdf');
+      allow update, delete: if request.auth != null && owner();
+    }
+  }
+}
