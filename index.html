@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brandix</title>
+<meta name="description" content="Реестр Brandix для команды: задачи, идеи, финансы, закупки, цели. Работает без интернета.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b4bff">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brandix">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121418);--ink:light-dark(#15171c,#f1f1ee);--mute:light-dark(#5d626c,#a3a8b2);--line:light-dark(#e4e4e0,#2a2d34);--card:light-dark(#f5f5f2,#1b1e24);--red:#2b4bff;--redink:light-dark(#d93412,#ff7a5e);--acc:#2b4bff;--yel:light-dark(#ffe45c,#ffe45c);--yelink:#15171c;--blue:light-dark(#2457ff,#7b9bff);--ok:light-dark(#0f8a4f,#4fd18b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+h3{font-size:18px;margin-bottom:8px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{padding-top:22px;padding-bottom:14px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 20px;justify-content:space-between}
+.date{color:var(--mute);font-size:16px}
+#sync{font-size:13px;color:var(--mute)}
+form#cap{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;background:var(--red);padding:10px;border-radius:14px}
+#cin{flex:1 1 260px;font-size:17px;padding:12px 14px;border:0;border-radius:10px;background:#fff;color:#15171c;min-height:48px}
+form#cap select{border:0;border-radius:10px;padding:0 10px;min-height:48px;background:#fff;color:#15171c;font-size:16px}
+form#cap button{border:0;border-radius:10px;background:#15171c;color:#fff;font-weight:700;padding:0 20px;min-height:48px}
+.hint{font-size:13px;color:var(--mute);margin:8px 2px 0}
+.hint b{color:var(--ink);font-weight:500}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding-block:8px}
+.scroll{overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:10px 14px;border-radius:10px;font-weight:500;min-height:44px;display:flex;align-items:center;gap:6px}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+nav a i{font-style:normal;font-size:13px;opacity:.7}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:14px}
+.chip{border:1px solid var(--line);background:none;border-radius:99px;padding:8px 14px;min-height:40px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--yel);color:var(--yelink);border-color:var(--yel);font-weight:700}
+#q{margin-left:auto;flex:0 1 260px;border:1px solid var(--line);border-radius:99px;padding:8px 16px;min-height:40px;background:var(--bg);font-size:16px}
+main{padding-top:18px;padding-bottom:60px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.hero{display:grid;gap:18px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:16px;padding:18px}
+.yel{background:var(--yel);color:var(--yelink)}
+.yel .mute{color:#4a4a3a}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fig{background:var(--card);border-radius:12px;padding:14px;text-decoration:none;color:var(--ink);display:block}
+.fig b{display:block;font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.fig span{font-size:14px;color:var(--mute)}
+.fig.neg b{color:var(--redink)}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+ul.list li:last-child{border-bottom:0}
+.ck{appearance:none;flex:none;width:24px;height:24px;border:2px solid var(--ink);border-radius:7px;margin:1px 0 0;cursor:pointer;display:grid;place-items:center}
+.ck:checked{background:var(--ink)}
+.ck:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.it{flex:1;cursor:pointer;background:none;border:0;padding:0;text-align:start}
+.it .t{display:block;overflow-wrap:anywhere}
+.done .t{text-decoration:line-through;color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute);margin-top:2px}
+.tag{font-size:13px;border-radius:6px;padding:1px 7px;background:var(--line);color:var(--ink)}
+.over{color:var(--redink);font-weight:700}
+.amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amt.in{color:var(--ok)}
+.ico{flex:none;border:0;background:none;color:var(--mute);min-width:36px;min-height:36px;border-radius:8px;font-size:18px}
+.ico:hover{background:var(--line);color:var(--ink)}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.card{background:var(--card);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card .t{font-weight:500;overflow-wrap:anywhere}
+.card p{margin:0;font-size:15px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
+.card .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;align-items:center}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:40px;font-size:15px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.btn.red{color:var(--redink)}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+/* timeline */
+.tl{position:relative;display:grid;gap:6px}
+.blk{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:stretch}
+.blk time{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;padding-top:10px}
+.blk .b{border-radius:10px;padding:10px 12px;background:var(--bg);border-left:6px solid var(--c,var(--ink));cursor:pointer;text-align:start;border-top:0;border-right:0;border-bottom:0}
+.panel .blk .b{background:var(--bg)}
+.blk .b small{display:block;color:var(--mute);font-size:13px}
+.blk.now .b{background:var(--ink);color:var(--bg)}
+.blk.now .b small{color:var(--bg);opacity:.8}
+.day24{display:flex;height:34px;border-radius:8px;overflow:hidden;background:var(--line);margin:6px 0 16px;position:relative}
+.day24 div{height:100%;position:absolute;top:0}
+.day24 .nowl{width:3px;background:#ff4b2b}
+.hours{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+/* finance */
+.fin{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:560px){.fin{grid-template-columns:minmax(0,1fr)}}
+.cat{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.cat .tr{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.cat .tr div{height:100%;background:var(--acc)}
+.mon{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.mon b{font-size:20px;min-width:9em;text-align:center}
+.prog{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.prog div{height:100%;background:var(--ok)}
+details summary{cursor:pointer;font-weight:700;padding:8px 0}
+/* dialog */
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+dialog form{padding:20px;display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+dialog input,dialog select,dialog textarea,#imp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:16px;min-height:44px;color:var(--ink)}
+dialog textarea{min-height:110px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.acts .btn.red{margin-right:auto}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:none;gap:12px;align-items:center;z-index:20;max-width:calc(100vw - 24px)}
+#toast.on{display:flex}
+#gate{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:24px;text-align:center}#gate[hidden]{display:none}#gate .box{max-width:440px;display:grid;gap:14px;justify-items:center}#gate .logo{width:96px;height:96px;border-radius:24px}#gate p{margin:0;color:var(--mute)}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}.who button{border:1px solid var(--line);background:none;border-radius:8px;padding:4px 10px;min-height:32px;font-size:14px}
+.mem{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.mem b{flex:1 1 180px;overflow-wrap:anywhere;font-weight:500}.mem select{border:1px solid var(--line);border-radius:8px;min-height:40px;background:var(--bg);font-size:15px;padding:0 8px}
+#memform{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#memform input,#memform select{border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}#memform input{flex:1 1 220px}
+#toast button{background:none;border:0;color:var(--yel);font-weight:700;min-height:36px}
+.note{background:var(--yel);color:var(--yelink);border-radius:12px;padding:10px 14px;font-size:14px;margin-top:12px}
+#imp{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-size:13px}
+@media (prefers-reduced-motion:no-preference){.blk .b,.chip,nav a{transition:background .15s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>Brandix</h1><div class="date" id="today"></div></div>
+    <div style="display:grid;gap:4px;justify-items:end"><div class="who" id="who"></div><div id="sync" role="status">Загрузка…</div></div>
+  </div>
+  <form id="cap" autocomplete="off">
+    <input id="cin" placeholder="Запишите что угодно: задачу, расход, идею, закупку…" aria-label="Быстрая запись">
+    <select id="ckind" aria-label="Тип записи">
+      <option value="auto">Авто</option><option value="idea">Идея</option><option value="task">Задача</option>
+      <option value="out">Расход</option><option value="in">Доход</option><option value="buy">Закупка</option><option value="goal">Цель</option>
+    </select>
+    <select id="carea" aria-label="Сфера"></select>
+    <button type="submit">Записать</button>
+  </form>
+  <p class="hint"><b>-15000 реклама #маркетинг</b> — расход · <b>+120000 оплата заказа</b> — доход · <b>! позвонить поставщику завтра</b> — задача · <b>купить коробки 3000</b> — закупка · всё остальное — идея</p>
+</div></header>
+
+<nav class="band" aria-label="Разделы"><div class="wrap scroll" id="tabs"></div></nav>
+
+<div class="band"><div class="wrap bar" id="areas"></div></div>
+
+<main class="band"><div class="wrap" id="view"></div></main>
+
+<dialog id="dlg"><form id="ef" method="dialog">
+  <h2 id="etitle">Запись</h2>
+  <label>Название<input id="e_title" required></label>
+  <div class="two">
+    <label>Тип<select id="e_kind">
+      <option value="idea">Идея</option><option value="task">Задача</option><option value="money">Деньги</option>
+      <option value="buy">Закупка</option><option value="goal">Цель</option><option value="block">Блок распорядка</option></select></label>
+    <label>Сфера<select id="e_area"></select></label>
+  </div>
+  <label data-k="task">Ответственный<select id="e_who"></select></label>
+  <div class="two" data-k="task goal"><label>Срок<input id="e_due" type="date"></label>
+    <label data-k="goal">Прогресс, %<input id="e_prog" type="number" min="0" max="100" step="5"></label></div>
+  <div class="two" data-k="money buy">
+    <label>Сумма<input id="e_amt" type="number" step="any" inputmode="decimal"></label>
+    <label data-k="money">Направление<select id="e_sign"><option value="-1">Расход</option><option value="1">Доход</option></select></label>
+  </div>
+  <div class="two" data-k="money"><label>Категория<input id="e_cat" list="cats"></label><label>Дата<input id="e_date" type="date"></label></div>
+  <datalist id="cats"></datalist>
+  <div class="two" data-k="block"><label>Начало<input id="e_start" type="time"></label><label>Конец<input id="e_end" type="time"></label></div>
+  <label data-k="block">День<select id="e_day"><option value="wd">Будни</option><option value="we">Выходные</option></select></label>
+  <label>Подробности<textarea id="e_text"></textarea></label>
+  <p class="small mute" id="e_meta" style="margin:0"></p>
+  <div class="acts">
+    <button type="button" class="btn red" id="e_del">Удалить</button>
+    <button type="button" class="btn" id="e_cancel">Отмена</button>
+    <button type="submit" class="btn pri">Сохранить</button>
+  </div>
+</form></dialog>
+
+<section id="gate"><div class="box">
+  <img class="logo" src="icons/icon-192.png" alt="">
+  <h1>Brandix</h1>
+  <p id="gmsg">Загрузка…</p>
+  <button class="btn pri" id="glogin" hidden>Войти через Google</button>
+  <button class="btn pri" id="gclaim" hidden>Стать владельцем Brandix</button>
+  <button class="btn" id="glogout" hidden>Войти другим аккаунтом</button>
+</div></section>
+
+<div id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">Отменить</button></div>
+
+<script type="module">
+import * as fb from './firebase.js';
+{
+const AREAS=[['orders','Заказы','#2b4bff'],['clients','Клиенты','#ff4b2b'],['supply','Поставщики','#b8860b'],['marketing','Маркетинг','#8a3ffc'],['stock','Склад','#0f9d58'],['money','Финансы','#00897b'],['team','Команда','#e8590c'],['other','Прочее','#6b7280']];
+const AC=Object.fromEntries(AREAS.map(a=>[a[0],a]));
+const TABS=[['home','Обзор'],['tasks','Задачи'],['ideas','Идеи'],['money','Финансы'],['buy','Закупки'],['dream','Цели и распорядок'],['team','Команда'],['data','Данные']];
+const LS='brandix.v1';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return dstr(new Date(y,m-1,d+n))};
+const fmtD=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})};
+const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+let myOnly=false,items=new Map(), settings={cur:'₽'}, db=null, col=null, area='all', q='', finMonth=today().slice(0,7), dreamDay=(()=>{const w=new Date().getDay();return w==0||w==6?'we':'wd'})(), lastDel=null, editing=null;
+
+const money=n=>{const s=Math.round(Math.abs(n)).toLocaleString('ru-RU');return (n<0?'−':'')+s+' '+(settings.cur||'')};
+
+/* ---------- storage: Firebase ----------
+   Общая база команды в Firestore. Firestore сам хранит копию на устройстве,
+   поэтому без интернета всё работает, а изменения уходят, когда связь вернётся. */
+const CFG={apiKey:"AIzaSyA9rBq1Y17jTmNpTJvTKqHN87K1QC_m2co",authDomain:"brandix-ddd9d.firebaseapp.com",projectId:"brandix-ddd9d",storageBucket:"brandix-ddd9d.firebasestorage.app",messagingSenderId:"228023152202",appId:"1:228023152202:web:dd8f40d8f01a4115e180b3"};
+const app=fb.initializeApp(CFG);
+const auth=fb.getAuth(app);
+let fs;try{fs=fb.initializeFirestore(app,{localCache:fb.persistentLocalCache({tabManager:fb.persistentMultipleTabManager()})})}catch(e){fs=fb.initializeFirestore(app,{})}
+let me=null,role='',ownerUid='',members=new Map(),pendingW=false,fromCache=true,unsub=[],started=false;
+const mail=()=>(me?.email||'').toLowerCase();
+const isAdmin=()=>role==='admin'||role==='owner';
+const nameOf=e=>{if(!e)return'';const m=members.get(String(e).toLowerCase());return m?.name||String(e).split('@')[0]};
+function cacheLS(){try{localStorage.setItem(LS,JSON.stringify({items:[...items.values()],settings,role,members:[...members.entries()]}))}catch(e){}}
+function loadLS(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){(d.items||[]).forEach(x=>items.set(x.id,x));if(d.settings)settings=d.settings;role=d.role||'';(d.members||[]).forEach(([k,v])=>members.set(k,v))}}catch(e){}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+const stamp=()=>({uid:me.uid,email:mail(),name:me.displayName||mail().split('@')[0]});
+function werr(e){const c=e?.code||'';$('sync').textContent=c.includes('permission')?'Нет прав на это действие':c.includes('quota')||c.includes('resource-exhausted')?'Превышен бесплатный лимит на сегодня':'Не удалось сохранить: '+(c||e?.message||'ошибка');}
+function put(it){
+  if(!me)return;
+  it={...it};const prev=items.get(it.id);
+  if(!prev)it.createdBy=stamp();
+  it.updatedBy=stamp();it.updated=Date.now();
+  Object.keys(it).forEach(k=>it[k]===undefined&&delete it[k]);
+  items.set(it.id,it);render();
+  fb.setDoc(fb.doc(fs,'items',it.id),it).catch(werr);
+}
+function del(id){
+  const it=items.get(id);if(!it)return;
+  items.delete(id);render();lastDel=it;toast('Удалено: '+it.title);
+  fb.deleteDoc(fb.doc(fs,'items',id)).catch(werr);
+}
+function saveSettings(){if(!isAdmin()){toast('Менять настройки может только администратор',true);return}fb.setDoc(fb.doc(fs,'config','settings'),{cur:settings.cur||'',updated:Date.now()}).catch(werr)}
+function status(){
+  const el=$('sync');if(!el)return;
+  if(!navigator.onLine)el.textContent='Офлайн — записи сохраняются на устройстве'+(pendingW?' и уйдут, когда появится связь':'');
+  else if(pendingW)el.textContent='Отправляется…';
+  else if(fromCache)el.textContent='Подключаюсь…';
+  else el.textContent='Синхронизировано ✓';
+}
+addEventListener('online',status);addEventListener('offline',status);
+
+/* ---------- вход и доступ ---------- */
+function gate(msg,btns){
+  $('gate').hidden=!msg;if(!msg)return;
+  $('gmsg').textContent=msg;['glogin','gclaim','glogout'].forEach(b=>$(b).hidden=!(btns||[]).includes(b));
+}
+async function login(){
+  const pr=new fb.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+  try{await fb.signInWithPopup(auth,pr,fb.browserPopupRedirectResolver)}
+  catch(e){if(/popup-blocked|operation-not-supported|cancelled-popup/.test(e.code||''))await fb.signInWithRedirect(auth,pr,fb.browserPopupRedirectResolver);else if(!/popup-closed/.test(e.code||''))gate('Не удалось войти: '+(e.code||e.message),['glogin'])}
+}
+$('glogin').onclick=login;
+$('glogout').onclick=async()=>{await fb.signOut(auth);login()};
+$('gclaim').onclick=async()=>{
+  $('gclaim').disabled=true;
+  try{
+    await fb.setDoc(fb.doc(fs,'config','owner'),{uid:me.uid,created:Date.now()});
+    await fb.setDoc(fb.doc(fs,'members',mail()),{role:'admin',name:me.displayName||'',uid:me.uid,added:Date.now(),addedBy:mail()});
+    ownerUid=me.uid;role='owner';start();
+  }catch(e){gate('Не получилось: '+(e.code||e.message)+'. Проверьте, опубликованы ли правила доступа в Firestore.',['gclaim']);$('gclaim').disabled=false}
+};
+function who(){
+  $('who').innerHTML=me?`<span>${esc(me.displayName||mail())}${role?' · '+(role==='owner'?'владелец':role==='admin'?'администратор':'сотрудник'):''}</span><button id="logout" type="button">Выйти</button>`:'';
+  const b=$('logout');if(b)b.onclick=async()=>{unsub.forEach(u=>u());unsub=[];started=false;items.clear();members.clear();role='';try{localStorage.removeItem(LS)}catch(e){}await fb.signOut(auth);location.reload()};
+}
+async function getD(path){try{return await fb.getDoc(fb.doc(fs,...path))}catch(e){return null}}
+async function checkAccess(){
+  gate('Проверяю доступ…');
+  const own=await getD(['config','owner']);
+  if(own?.exists()){ownerUid=own.data().uid}
+  if(own&&!own.exists()&&navigator.onLine){gate('В Brandix ещё нет владельца. Если это ваш проект, нажмите кнопку ниже — вы станете владельцем и сможете добавить команду.',['gclaim','glogout']);return}
+  if(ownerUid&&ownerUid===me.uid){role='owner';return start()}
+  const m=await getD(['members',mail()]);
+  if(m?.exists()){role=m.data().role==='admin'?'admin':'member';return start()}
+  if(!m&&role){return start()}
+  gate(`У аккаунта ${mail()} нет доступа к Brandix. Попросите администратора добавить этот email в разделе «Команда».`,['glogout']);
+}
+function start(){
+  if(started)return;started=true;gate('');who();cacheLS();render();
+  unsub.push(fb.onSnapshot(fb.collection(fs,'items'),{includeMetadataChanges:true},snap=>{
+    const m=new Map();snap.docs.forEach(d=>m.set(d.id,{...d.data(),id:d.id}));items=m;
+    pendingW=snap.metadata.hasPendingWrites;fromCache=snap.metadata.fromCache;cacheLS();status();render();
+  },e=>{$('sync').textContent=e.code==='permission-denied'?'Доступ к данным закрыт — обратитесь к администратору':'Ошибка базы: '+e.code}));
+  unsub.push(fb.onSnapshot(fb.collection(fs,'members'),snap=>{members=new Map(snap.docs.map(d=>[d.id,d.data()]));
+    const mine=members.get(mail());
+    if(role!=='owner'){if(mine)role=mine.role==='admin'?'admin':'member';else if(!snap.metadata.fromCache){gate('Ваш доступ к Brandix закрыт.',['glogout']);unsub.forEach(u=>u());unsub=[];started=false;return}}
+    if(mine&&me&&(mine.name!==(me.displayName||'')||mine.uid!==me.uid))fb.updateDoc(fb.doc(fs,'members',mail()),{name:me.displayName||'',uid:me.uid}).catch(()=>{});
+    cacheLS();who();render()},()=>{}));
+  unsub.push(fb.onSnapshot(fb.doc(fs,'config','settings'),d=>{if(d.exists())settings={...settings,...d.data()};render()},()=>{}));
+}
+fb.getRedirectResult(auth,fb.browserPopupRedirectResolver).catch(e=>gate('Не удалось войти: '+(e.code||e.message),['glogin']));
+fb.onAuthStateChanged(auth,u=>{
+  me=u;who();
+  if(!u){started=false;gate('Войдите через Google-аккаунт, который добавил администратор.',['glogin']);return}
+  checkAccess();
+});
+
+/* ---------- quick capture ---------- */
+function parse(raw,kind,ar){
+  let s=raw.trim(), it={id:uid(),created:Date.now(),area:ar,title:s,text:''};
+  let cat='';s=s.replace(/#([\p{L}\d_-]+)/gu,(m,c)=>{cat=c;return''}).trim();
+  let due='';
+  const dm={'сегодня':0,'завтра':1,'послезавтра':2};
+  s=s.replace(/\s*(послезавтра|сегодня|завтра)\s*/i,(m,w)=>{due=addDays(today(),dm[w.toLowerCase()]);return' '}).trim();
+  const num=s.match(/^([+-])\s?(\d[\d\s]*[.,]?\d*)\s*(.*)$/);
+  if(kind==='auto'){
+    if(num)kind=num[1]==='+'?'in':'out';
+    else if(/^!/.test(s))kind='task';
+    else if(/^(купить|куплю)\s/i.test(s))kind='buy';
+    else if(/^цель[:\s]/i.test(s))kind='goal';
+    else kind=due?'task':'idea';
+  }
+  if(kind==='in'||kind==='out'){
+    let amt=0,title=s;
+    const m=num||s.match(/^(\d[\d\s]*[.,]?\d*)\s*(.*)$/);
+    if(m){amt=parseFloat((num?m[2]:m[1]).replace(/\s/g,'').replace(',','.'));title=(num?m[3]:m[2])||''}
+    return {...it,kind:'money',sign:kind==='in'?1:-1,amount:amt||0,title:title||(kind==='in'?'Доход':'Расход'),cat:cat||(kind==='in'?'Доход':'Прочее'),date:due||today(),area:ar||'money'};
+  }
+  s=s.replace(/^!\s*/,'').replace(/^цель[:\s]\s*/i,'');
+  if(kind==='buy'){s=s.replace(/^(купить|куплю)\s+/i,'');const p=s.match(/\s(\d[\d\s]*)$/);let amount=0;if(p){amount=+p[1].replace(/\s/g,'');s=s.slice(0,p.index)}return {...it,kind:'buy',title:s,amount,done:false}}
+  if(kind==='task')return {...it,kind:'task',title:s,due,done:false};
+  if(kind==='goal')return {...it,kind:'goal',title:s,due,progress:0};
+  return {...it,kind:'idea',title:s,tags:cat?[cat]:[]};
+}
+$('cap').addEventListener('submit',e=>{
+  e.preventDefault();const v=$('cin').value;if(!v.trim())return;
+  const it=parse(v,$('ckind').value,$('carea').value);
+  put(it);$('cin').value='';$('ckind').value='auto';
+  toast({idea:'Идея записана',task:'Задача добавлена',money:it.sign>0?'Доход записан':'Расход записан',buy:'Добавлено в закупки',goal:'Цель добавлена'}[it.kind],true);
+});
+
+/* ---------- toast ---------- */
+let tt;function toast(m,noUndo){$('tmsg').textContent=m;$('tundo').style.display=noUndo?'none':'';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),5000);if(noUndo)lastDel=null}
+$('tundo').onclick=()=>{if(lastDel){put(lastDel);lastDel=null}$('toast').classList.remove('on')};
+
+/* ---------- filters ---------- */
+const areaOpts=(sel)=>AREAS.map(a=>`<option value="${a[0]}"${a[0]===sel?' selected':''}>${a[1]}</option>`).join('');
+$('carea').innerHTML=areaOpts('orders');$('e_area').innerHTML=areaOpts();
+function drawAreas(){
+  $('areas').innerHTML=[['all','Все сферы'],...AREAS].map(a=>`<button class="chip" data-a="${a[0]}" aria-pressed="${area===a[0]}">${a[1]}</button>`).join('')+`<input id="q" type="search" placeholder="Поиск по всему" aria-label="Поиск" value="${esc(q)}">`;
+  $('q').oninput=e=>{q=e.target.value.toLowerCase();renderView()};
+}
+$('areas').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;area=b.dataset.a;$('areas').querySelectorAll('[data-a]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.a===area));renderView()});
+const all=()=>[...items.values()].filter(x=>x.kind!=='settings'&&(area==='all'||x.area===area)&&(!q||(x.title+' '+(x.text||'')+' '+(x.cat||'')).toLowerCase().includes(q)));
+const of=k=>all().filter(x=>x.kind===k);
+
+/* ---------- rows ---------- */
+const areaTag=x=>AC[x.area]?`<span class="tag" style="box-shadow:inset 3px 0 ${AC[x.area][2]}">${AC[x.area][1]}</span>`:'';
+function taskRow(x){
+  const t=today(),over=x.due&&!x.done&&x.due<t;
+  return `<li class="${x.done?'done':''}"><input type="checkbox" class="ck" data-tog="${esc(x.id)}" ${x.done?'checked':''} aria-label="Готово">
+  <button class="it" data-ed="${esc(x.id)}"><span class="t">${esc(x.title)}</span><span class="meta">${areaTag(x)}${x.due?`<span class="${over?'over':''}">${x.due===t?'сегодня':over?'просрочено · '+fmtD(x.due):fmtD(x.due)}</span>`:''}${x.who?`<span>Отв.: ${esc(nameOf(x.who))}</span>`:''}${x.text?'<span>есть заметка</span>':''}</span></button>
+  <button class="ico" data-del="${esc(x.id)}" aria-label="Удалить">×</button></li>`;
+}
+function buyRow(x){
+  return `<li class="${x.done?'done':''}"><input type="checkbox" class="ck" data-tog="${esc(x.id)}" ${x.done?'checked':''} aria-label="Куплено">
+  <button class="it" data-ed="${esc(x.id)}"><span class="t">${esc(x.title)}</span><span class="meta">${areaTag(x)}</span></button>
+  ${x.amount?`<span class="amt">${money(x.amount)}</span>`:''}<button class="ico" data-del="${esc(x.id)}" aria-label="Удалить">×</button></li>`;
+}
+function moneyRow(x){
+  return `<li><button class="it" data-ed="${esc(x.id)}"><span class="t">${esc(x.title)}</span><span class="meta"><span class="tag">${esc(x.cat||'Прочее')}</span><span>${fmtD(x.date)}</span>${areaTag(x)}${x.createdBy?`<span>${esc(x.createdBy.name||'')}</span>`:''}</span></button>
+  <span class="amt ${x.sign>0?'in':''}">${x.sign>0?'+':'−'}${money(x.amount).replace('−','')}</span><button class="ico" data-del="${esc(x.id)}" aria-label="Удалить">×</button></li>`;
+}
+function ideaCard(x){
+  return `<div class="card"><span class="t">${esc(x.title)}</span>${x.text?`<p>${esc(x.text)}</p>`:''}
+  <div class="row">${areaTag(x)}${(x.tags||[]).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}<span class="mute small">${new Date(x.created).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}${x.createdBy?' · '+esc(x.createdBy.name||''):''}</span></div>
+  <div class="row"><button class="btn" data-ed="${esc(x.id)}">Открыть</button><button class="btn" data-totask="${esc(x.id)}">В задачу</button><button class="btn" data-togoal="${esc(x.id)}">В цель</button></div></div>`;
+}
+const myBar=()=>`<div class="bar" style="padding:0 0 12px"><button class="chip" data-my="0" aria-pressed="${!myOnly}">Все задачи</button><button class="chip" data-my="1" aria-pressed="${myOnly}">Мои</button></div>`;
+const empty=(t,s)=>`<div class="empty"><b>${t}</b>${s}</div>`;
+
+/* ---------- schedule ---------- */
+const mins=s=>{if(!s)return 0;const [h,m]=s.split(':').map(Number);return h*60+m};
+const blocks=d=>[...items.values()].filter(x=>x.kind==='block'&&x.day===d).sort((a,b)=>mins(a.start)-mins(b.start));
+function timeline(d,compact){
+  const bl=blocks(d);if(!bl.length)return '';
+  const n=new Date(),nm=n.getHours()*60+n.getMinutes(),isToday=d===((n.getDay()%6===0)?'we':'wd');
+  const bar=`<div class="day24">${bl.map(x=>{let s=mins(x.start),e=mins(x.end)||s+30;if(e<=s)e+=1440;return `<div title="${esc(x.title)}" style="left:${s/14.4}%;width:${Math.min(e-s,1440-s)/14.4}%;background:${AC[x.area]?.[2]||'#888'}"></div>`}).join('')}${isToday?`<div class="nowl" style="left:${nm/14.4}%"></div>`:''}</div><div class="hours"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>`;
+  const list=bl.map(x=>{let s=mins(x.start),e=mins(x.end)||s+30;const now=isToday&&(e>s?nm>=s&&nm<e:nm>=s||nm<e);
+    return `<div class="blk${now?' now':''}"><time>${esc(x.start||'')}</time><button class="b" data-ed="${esc(x.id)}" style="--c:${AC[x.area]?.[2]||'#888'}">${esc(x.title)}<small>${esc(x.start||'')}–${esc(x.end||'')}${now?' · сейчас':''}${x.text?' · '+esc(x.text):''}</small></button></div>`}).join('');
+  return (compact?'':bar)+`<div class="tl" style="margin-top:${compact?0:14}px">${list}</div>`;
+}
+const TEMPLATE={wd:[['09:00','09:15','Планёрка команды','team'],['09:15','12:00','Обработка заказов и отгрузки','orders'],['12:00','13:00','Обед','other'],['13:00','15:00','Работа с клиентами','clients'],['15:00','16:00','Поставщики и закупки','supply'],['16:00','17:30','Маркетинг и контент','marketing'],['17:30','18:00','Склад: остатки и приёмка','stock'],['18:00','18:30','Итоги дня, финансы','money']],
+we:[['10:00','12:00','Обработка срочных заказов','orders'],['12:00','13:00','Обзор недели и планы','team']]};
+
+/* ---------- views ---------- */
+function monthSum(m){const xs=[...items.values()].filter(x=>x.kind==='money'&&(x.date||'').startsWith(m)&&(area==='all'||x.area===area));let i=0,o=0;xs.forEach(x=>x.sign>0?i+=+x.amount||0:o+=+x.amount||0);return {i,o,xs}}
+const V={
+home(){
+  const t=today(),tasks=of('task').filter(x=>!x.done&&(!myOnly||x.who===mail())),hot=tasks.filter(x=>x.due&&x.due<=t).sort((a,b)=>a.due<b.due?-1:1),ideas=of('idea').sort((a,b)=>b.created-a.created),buy=of('buy').filter(x=>!x.done),ms=monthSum(t.slice(0,7)),goals=of('goal');
+  const d=dreamDay,tl=timeline(d,true);
+  const lb=lastBackup(),needBk=items.size>0&&(!lb||Date.now()-lb>7*864e5);
+  return `${needBk?`<div class="note" style="margin:0 0 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span>${lb?'Последняя резервная копия — '+fmtAgo(lb)+'.':'Резервной копии ещё нет.'} Сохраните копию, чтобы данные остались у вас при любом случае.</span><button class="btn" data-dl="html">Скачать копию</button></div>`:''}<div class="hero">
+   <section class="panel yel"><h2>Распорядок: ${d==='wd'?'будни':'выходные'}</h2>${tl||`<p>Опишите идеальный рабочий день команды — по нему удобно сверять реальный.</p><button class="btn pri" data-go="dream">Составить распорядок</button>`}</section>
+   <section><div class="figs">
+     <a class="fig" href="#tasks"><b>${tasks.length}</b><span>${myOnly?'моих ':''}открытых задач${hot.length?` · <span class="over">${hot.length} на сегодня</span>`:''}</span></a>
+     <a class="fig" href="#ideas"><b>${ideas.length}</b><span>идей и заметок</span></a>
+     <a class="fig ${ms.i-ms.o<0?'neg':''}" href="#money"><b>${money(ms.i-ms.o)}</b><span>баланс за ${MONTHS[+t.slice(5,7)-1].toLowerCase()}</span></a>
+     <a class="fig" href="#buy"><b>${buy.length}</b><span>в закупках</span></a>
+   </div>
+   <div class="panel" style="margin-top:12px"><h3>Сегодня и просрочено</h3>${hot.length?`<ul class="list">${hot.slice(0,6).map(taskRow).join('')}</ul>`:'<p class="mute small">Срочного нет. Добавьте задачу со словом «сегодня» или «завтра».</p>'}</div></section>
+  </div>
+  <div class="grid" style="margin-top:18px">
+   <section class="panel"><h3>Последние идеи</h3>${ideas.length?`<ul class="list">${ideas.slice(0,5).map(x=>`<li><button class="it" data-ed="${esc(x.id)}"><span class="t">${esc(x.title)}</span><span class="meta">${areaTag(x)}</span></button></li>`).join('')}</ul>`:'<p class="mute small">Сюда попадает всё, что вы записываете без пометок.</p>'}</section>
+   <section class="panel"><h3>Цели</h3>${goals.length?goals.slice(0,5).map(goalRow).join(''):'<p class="mute small">Начните строку со слова «цель:», например «цель: 500 заказов в месяц».</p>'}</section>
+   <section class="panel"><h3>Расходы месяца</h3>${cats(ms.xs,5)||'<p class="mute small">Запишите «-15000 реклама #маркетинг» — и здесь появится разбивка.</p>'}</section>
+  </div>`;
+},
+ideas(){
+  const xs=of('idea').sort((a,b)=>b.created-a.created);
+  return `<h2>Идеи и заметки <span class="mute">${xs.length}</span></h2>${xs.length?`<div class="cards">${xs.map(ideaCard).join('')}</div>`:empty('Пока пусто','Просто пишите в строку сверху — всё без пометок становится идеей. Потом идею можно превратить в задачу или цель.')}`;
+},
+tasks(){
+  const t=today(),xs=of('task').filter(x=>!myOnly||x.who===mail()),open=xs.filter(x=>!x.done),by=(a,b)=>(a.due||'9')<(b.due||'9')?-1:1;
+  const g=[['Просрочено',open.filter(x=>x.due&&x.due<t)],['Сегодня',open.filter(x=>x.due===t)],['На неделе',open.filter(x=>x.due>t&&x.due<=addDays(t,7))],['Позже',open.filter(x=>x.due>addDays(t,7))],['Без срока',open.filter(x=>!x.due)]].filter(x=>x[1].length);
+  const done=xs.filter(x=>x.done);
+  if(!xs.length)return `<h2>Задачи</h2>`+myBar()+empty('Задач нет','Начните запись с «!», например: «! позвонить поставщику завтра».');
+  return `<h2>Задачи <span class="mute">${open.length}</span></h2>${myBar()}<div class="grid">${g.map(([n,l])=>`<section class="panel"><h3>${n}</h3><ul class="list">${l.sort(by).map(taskRow).join('')}</ul></section>`).join('')}</div>
+  ${done.length?`<details style="margin-top:16px"><summary>Выполнено (${done.length})</summary><ul class="list">${done.map(taskRow).join('')}</ul><button class="btn" data-cleardone="task">Убрать выполненные</button></details>`:''}`;
+},
+money(){
+  const ms=monthSum(finMonth),[y,m]=finMonth.split('-').map(Number),xs=ms.xs.sort((a,b)=>a.date<b.date?1:-1);
+  return `<h2>Финансы</h2><div class="mon"><button class="btn" data-mon="-1" aria-label="Предыдущий месяц">←</button><b>${MONTHS[m-1]} ${y}</b><button class="btn" data-mon="1" aria-label="Следующий месяц">→</button>
+   <label style="margin-left:auto;display:flex;align-items:center;gap:8px">Валюта<select id="cur" class="btn">${['₽','сом','₸','$','€','сум','₴'].map(c=>`<option${c===settings.cur?' selected':''}>${c}</option>`).join('')}</select></label></div>
+  <div class="fin"><div class="fig" style="background:var(--card)"><b class="amt in">${money(ms.i)}</b><span>доходы</span></div><div class="fig" style="background:var(--card)"><b>${money(ms.o)}</b><span>расходы</span></div><div class="fig yel"><b>${money(ms.i-ms.o)}</b><span style="color:#4a4a3a">остаток</span></div></div>
+  <div class="grid" style="margin-top:18px"><section class="panel"><h3>Куда уходят деньги</h3>${cats(xs)||'<p class="mute small">Нет расходов за этот месяц.</p>'}</section>
+  <section class="panel"><h3>Операции</h3>${xs.length?`<ul class="list">${xs.map(moneyRow).join('')}</ul>`:'<p class="mute small">Запишите «-15000 реклама #маркетинг» или «+120000 оплата заказа».</p>'}</section></div>`;
+},
+buy(){
+  const xs=of('buy'),open=xs.filter(x=>!x.done),done=xs.filter(x=>x.done),sum=open.reduce((s,x)=>s+(+x.amount||0),0);
+  if(!xs.length)return `<h2>Закупки</h2>`+empty('Список пуст','Напишите «купить коробки 3000» или «купить ткань 45000» — с ценой будет считаться итог.');
+  return `<h2>Закупки <span class="mute">${open.length}</span></h2><div class="grid"><section class="panel"><h3>Нужно закупить${sum?` · примерно ${money(sum)}`:''}</h3><ul class="list">${open.map(buyRow).join('')||'<li class="mute">Всё куплено</li>'}</ul></section>
+  ${done.length?`<section class="panel"><h3>Закуплено</h3><ul class="list">${done.map(buyRow).join('')}</ul><button class="btn" data-cleardone="buy">Очистить купленное</button></section>`:''}</div>`;
+},
+dream(){
+  const d=dreamDay,bl=blocks(d),goals=of('goal');
+  return `<h2>Цели и распорядок</h2><div class="bar" style="padding:0 0 12px"><button class="chip" data-day="wd" aria-pressed="${d==='wd'}">Будни</button><button class="chip" data-day="we" aria-pressed="${d==='we'}">Выходные</button><button class="btn pri" data-addblk="1" style="margin-left:auto">+ Блок</button></div>
+  <div class="hero"><section class="panel">${bl.length?timeline(d):empty('Распорядок ещё не описан','Добавьте блоки по одному или начните с шаблона и подправьте под команду.')+`<p style="text-align:center"><button class="btn" data-tpl="${d}">Взять шаблон</button></p>`}</section>
+  <section class="panel yel"><h3>Цели</h3>${goals.length?goals.map(goalRow).join(''):'<p>Цели бизнеса: «цель: 500 заказов в месяц». Отмечайте прогресс в процентах.</p>'}<p><button class="btn" data-addgoal="1">+ Цель</button></p></section></div>`;
+},
+team(){
+  const list=[...members.entries()].sort((a,b)=>(a[1].role==='admin'?0:1)-(b[1].role==='admin'?0:1)||a[0].localeCompare(b[0]));
+  const ad=isAdmin();
+  return `<h2>Команда <span class="mute">${list.length}</span></h2>
+  <div class="grid"><section class="panel">
+   ${list.map(([e,m])=>`<div class="mem"><b>${esc(m.name||e.split('@')[0])}<span class="meta">${esc(e)}${m.uid&&m.uid===ownerUid?' · владелец':''}${m.uid?'':' · ещё не входил'}</span></b>
+     ${ad&&!(m.uid&&m.uid===ownerUid)&&e!==mail()?`<select data-role="${esc(e)}" aria-label="Роль"><option value="member"${m.role!=='admin'?' selected':''}>Сотрудник</option><option value="admin"${m.role==='admin'?' selected':''}>Администратор</option></select><button class="ico" data-rm="${esc(e)}" aria-label="Убрать доступ">×</button>`:`<span class="tag">${m.role==='admin'?'Администратор':'Сотрудник'}</span>`}</div>`).join('')||'<p class="mute">Пока никого.</p>'}
+   ${ad?`<form id="memform"><input id="m_mail" type="email" placeholder="email сотрудника (Google)" required aria-label="Email сотрудника"><select id="m_role" aria-label="Роль"><option value="member">Сотрудник</option><option value="admin">Администратор</option></select><button class="btn pri" type="submit">Добавить</button></form>`:''}
+  </section>
+  <section class="panel yel"><h3>Как подключить сотрудника</h3><ol class="small">
+   <li>${ad?'Добавьте его Google-почту (Gmail) в списке слева.':'Попросите администратора добавить почту сотрудника.'}</li>
+   <li>Отправьте ему ссылку: <b>beksultantumonov-web.github.io/brandix</b></li>
+   <li>Он нажимает «Войти через Google» тем же аккаунтом — и видит все записи.</li>
+   <li>На телефоне: установить на главный экран (iPhone — Поделиться → «На экран „Домой“», Android — меню → «Установить приложение»).</li></ol>
+   <p class="small"><b>Сотрудник</b> добавляет и меняет записи. <b>Администратор</b> ещё управляет командой и валютой. Чтобы закрыть доступ, нажмите × — человек сразу потеряет доступ к данным.</p></section></div>`;
+},
+data(){
+  const lb=lastBackup(),n=[...items.values()].length,share=!!navigator.canShare;
+  return `<h2>Данные и копии</h2>
+  <div class="grid">
+  <section class="panel"><h3>Скачать копию</h3><p class="mute small">Записей: ${n}. Последняя копия на этом устройстве: ${lb?fmtAgo(lb):'ещё не делали'}.</p>
+   <p><button class="btn pri" data-dl="html">Копия-просмотрщик (.html)</button>${share?' <button class="btn" data-share="html">Отправить…</button>':''}</p><p class="mute small">Открывается в любом браузере без интернета. Из неё же можно восстановить записи.</p>
+   <p><button class="btn" data-dl="json">Полная копия (.json)</button> <button class="btn" data-dl="csv">Таблица (.csv)</button></p>
+   <p><button class="btn" id="copy">Скопировать всё как текст</button></p></section>
+  <section class="panel"><h3>Восстановить или перенести</h3><p class="mute small">Выберите файл копии (.html или .json). Записи добавятся в общую базу, совпадающие обновятся.</p>
+   <p><input type="file" id="impf" accept=".json,.html,.htm,.txt" aria-label="Файл резервной копии"></p>
+   <p class="mute small">Или вставьте текст: копию JSON или список строк — каждая строка станет записью.</p><textarea id="imp" aria-label="Данные для импорта"></textarea><p><button class="btn pri" id="doimp">Импортировать</button></p></section></div>
+  <div class="note">Данные хранятся в общей базе Firebase и на каждом устройстве. Без интернета можно работать дальше — изменения отправятся, когда связь вернётся. Раз в месяц скачивайте копию на случай любых проблем с аккаунтами.</div>`;
+}
+};
+function goalRow(x){const p=Math.max(0,Math.min(100,+x.progress||0));return `<div style="padding:8px 0"><button class="it" data-ed="${esc(x.id)}"><span class="t" style="font-weight:700">${esc(x.title)}</span><span class="meta">${x.due?'к '+fmtD(x.due)+' · ':''}${p}%</span></button><div class="prog" style="margin-top:6px"><div style="width:${p}%"></div></div></div>`}
+function cats(xs,lim){const m={};xs.filter(x=>x.sign<0).forEach(x=>{const c=x.cat||'Прочее';m[c]=(m[c]||0)+(+x.amount||0)});const e=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,lim||99);if(!e.length)return'';const mx=e[0][1];return e.map(([c,v])=>`<div class="cat"><span>${esc(c)}</span><div class="tr"><div style="width:${v/mx*100}%"></div></div><span class="amt">${money(v)}</span></div>`).join('')}
+
+/* ---------- резервные копии ---------- */
+const LB='brandix.lastBackup';
+const lastBackup=()=>{try{return +localStorage.getItem(LB)||0}catch(e){return 0}};
+const fmtAgo=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<=0?'сегодня':d===1?'вчера':d+' дн. назад'};
+const KN={idea:'Идея',task:'Задача',money:'Деньги',buy:'Закупка',goal:'Цель',block:'Распорядок'};
+const backupObj=()=>({app:'brandix',version:1,exported:new Date().toISOString(),settings,items:[...items.values()]});
+function toCSV(){
+  const q=v=>{v=String(v??'');return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[['Тип','Название','Сфера','Дата или срок','Сумма','Категория','Готово','Время','День','Прогресс','Подробности','Создано','Автор','Ответственный']];
+  [...items.values()].sort((a,b)=>(a.created||0)-(b.created||0)).forEach(x=>rows.push([KN[x.kind]||x.kind,x.title,AC[x.area]?.[1]||'',x.due||x.date||'',x.amount?(x.sign<0?-x.amount:x.amount):'',x.cat||'',x.done?'да':'',x.start?x.start+'–'+x.end:'',x.day==='we'?'выходные':x.day==='wd'?'будни':'',x.kind==='goal'?(x.progress||0)+'%':'',x.text||'',x.created?new Date(x.created).toLocaleString('ru-RU'):'',x.createdBy?.name||'',x.who?nameOf(x.who):'']));
+  return '\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n');
+}
+function toHTML(){
+  const o=backupObj(),xs=o.items,when=new Date().toLocaleString('ru-RU');
+  const sec=(k,n)=>{const l=xs.filter(x=>x.kind===k);if(!l.length)return'';return `<h2>${n} (${l.length})</h2><table><tr><th>Название</th><th>Сфера</th><th>Дата</th><th>Сумма / время</th><th>Подробности</th></tr>${l.map(x=>`<tr><td>${x.done?'✓ ':''}${esc(x.title)}</td><td>${esc(AC[x.area]?.[1]||'')}</td><td>${esc(x.due||x.date||'')}</td><td>${x.kind==='money'?(x.sign<0?'−':'+')+esc(x.amount)+' '+esc(settings.cur||''):x.kind==='block'?esc((x.day==='we'?'вых. ':'будни ')+x.start+'–'+x.end):x.kind==='goal'?esc(x.progress||0)+'%':esc(x.amount||'')}${x.cat?' · '+esc(x.cat):''}</td><td>${esc(x.text||'')}</td></tr>`).join('')}</table>`};
+  return `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brandix — копия ${esc(when)}</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0 auto;max-width:1100px;padding:16px;color:#15171c}h1{margin:0}h2{margin-top:28px}table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}td,th{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#ffe45c}p{color:#555}</style></head><body>
+<h1>Brandix</h1><p>Резервная копия от ${esc(when)} · записей: ${xs.length}. Этот файл открывается без интернета. Чтобы восстановить записи, откройте Brandix → Данные → Восстановить и выберите этот файл.</p>
+${sec('task','Задачи')}${sec('idea','Идеи и заметки')}${sec('money','Финансы')}${sec('buy','Закупки')}${sec('goal','Цели')}${sec('block','Распорядок')}
+<script type="application/json" id="reestr-data">${JSON.stringify(o).replace(/</g,'\\u003c')}<\/script></body></html>`;
+}
+async function download(kind,share){
+  const d=new Date(),stamp=dstr(d)+'_'+pad(d.getHours())+'-'+pad(d.getMinutes());
+  const f={json:['brandix-'+stamp+'.json',()=>JSON.stringify(backupObj(),null,1),'application/json'],csv:['brandix-'+stamp+'.csv',toCSV,'text/csv'],html:['brandix-'+stamp+'.html',toHTML,'text/html']}[kind];
+  const file=new File([f[1]()],f[0],{type:f[2]});
+  const mark=()=>{try{localStorage.setItem(LB,Date.now())}catch(e){}renderView()};
+  if(share&&navigator.canShare?.({files:[file]})){
+    try{await navigator.share({files:[file],title:'Brandix — копия'});mark();toast('Копия отправлена',true)}catch(e){if(e.name!=='AbortError')toast('Не удалось отправить',true)}
+    return;
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=f[0];document.body.append(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);mark();toast('Копия сохранена: '+f[0],true);
+}
+function importText(v){
+  v=v.trim();if(!v)return 0;let n=0;
+  const m=v.match(/<script type="application\/json" id="reestr-data">([\s\S]*?)<\/script>/);if(m)v=m[1];
+  let data=null;try{data=JSON.parse(v)}catch(_){}
+  if(data){const arr=Array.isArray(data)?data:(data.items||[]);
+    arr.forEach(x=>{if(x&&typeof x.id==='string'&&x.kind&&typeof x.title==='string'&&x.kind!=='settings'){const l=items.get(x.id);if(!l||(x.updated||x.created||0)>=(l.updated||0)){delete x.synced;put({...x})}n++}});
+    if(data.settings&&data.settings.cur){settings.cur=String(data.settings.cur);saveSettings()}}
+  else v.split('\n').filter(s=>s.trim()).forEach(s=>{put(parse(s,'auto','orders'));n++});
+  return n;
+}
+$('view').addEventListener('change',e=>{if(e.target.id!=='impf')return;const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{const n=importText(t);toast(n?'Восстановлено записей: '+n:'В файле не нашлось записей',true);e.target.value=''})});
+
+/* ---------- render ---------- */
+function tab(){const h=location.hash.slice(1);return V[h]?h:'home'}
+function render(){
+  const t=tab(),cnt={ideas:of('idea').length,tasks:of('task').filter(x=>!x.done).length,buy:of('buy').filter(x=>!x.done).length};
+  $('tabs').innerHTML=TABS.map(([k,n])=>`<a href="#${k}"${k===t?' aria-current="page"':''}>${n}${cnt[k]?`<i>${cnt[k]}</i>`:''}</a>`).join('');
+  renderView();
+  $('cats').innerHTML=[...new Set([...items.values()].map(x=>x.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+}
+function renderView(){$('view').innerHTML=V[tab()]();const c=$('cur');if(c)c.onchange=()=>{settings.cur=c.value;saveSettings();render()}}
+addEventListener('hashchange',()=>{render();scrollTo({top:0})});
+
+/* ---------- actions ---------- */
+$('view').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tog],[data-ed],[data-del],[data-totask],[data-togoal],[data-mon],[data-day],[data-tpl],[data-addblk],[data-addgoal],[data-cleardone],[data-go],[data-dl],[data-share],[data-my],[data-rm],#copy,#doimp');if(!b)return;
+  const d=b.dataset,g=id=>({...items.get(id)});
+  if(d.tog){const x=g(d.tog);x.done=!x.done;x.doneAt=x.done?Date.now():null;put(x)}
+  else if(d.ed)openEd(d.ed);
+  else if(d.del)del(d.del);
+  else if(d.totask){const x=g(d.totask);x.kind='task';x.done=false;x.due='';put(x);toast('Теперь это задача',true)}
+  else if(d.togoal){const x=g(d.togoal);x.kind='goal';x.progress=0;put(x);toast('Теперь это цель',true)}
+  else if(d.mon){const [y,m]=finMonth.split('-').map(Number),n=new Date(y,m-1+(+d.mon),1);finMonth=n.getFullYear()+'-'+pad(n.getMonth()+1);renderView()}
+  else if(d.day){dreamDay=d.day;renderView()}
+  else if(d.tpl){TEMPLATE[d.tpl].forEach(([s,en,t,a],i)=>put({id:uid(),created:Date.now()+i,kind:'block',day:d.tpl,start:s,end:en,title:t,area:a,text:''}))}
+  else if(d.addblk)openEd(null,{kind:'block',day:dreamDay,area:'team',start:'09:00',end:'10:00'});
+  else if(d.addgoal)openEd(null,{kind:'goal',area:'orders',progress:0});
+  else if(d.cleardone){of(d.cleardone).filter(x=>x.done).forEach(x=>del(x.id));toast('Выполненные убраны',true)}
+  else if(d.go)location.hash=d.go;
+  else if(b.id==='copy'){navigator.clipboard.writeText(JSON.stringify(backupObj(),null,1)).then(()=>toast('Скопировано',true),()=>toast('Не удалось скопировать',true))}
+  else if(b.id==='doimp'){const n=importText($('imp').value);toast('Импортировано: '+n,true);$('imp').value=''}
+  else if(d.dl)download(d.dl);
+  else if(d.share)download(d.share,true);
+  else if(d.my){myOnly=d.my==='1';renderView()}
+  else if(d.rm){const e2=d.rm;if(!isAdmin())return;b.disabled=true;fb.deleteDoc(fb.doc(fs,'members',e2)).then(()=>toast('Доступ закрыт: '+e2,true)).catch(werr)}
+});
+$('view').addEventListener('change',e=>{const r=e.target.dataset?.role;if(r&&isAdmin())fb.updateDoc(fb.doc(fs,'members',r),{role:e.target.value}).then(()=>toast('Роль изменена',true)).catch(werr)});
+$('view').addEventListener('submit',e=>{if(e.target.id!=='memform')return;e.preventDefault();if(!isAdmin())return;
+  const em=$('m_mail').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Проверьте email',true);return}
+  if(members.has(em)){toast('Этот email уже в команде',true);return}
+  fb.setDoc(fb.doc(fs,'members',em),{role:$('m_role').value,name:'',added:Date.now(),addedBy:mail()}).then(()=>toast('Добавлен: '+em,true)).catch(werr);$('m_mail').value=''});
+
+/* ---------- editor ---------- */
+const F=['title','kind','area','due','prog','amt','sign','cat','date','start','end','day','text','who'];
+function showKinds(){const k=$('e_kind').value,kk=k==='money'?'money':k;document.querySelectorAll('#ef [data-k]').forEach(el=>el.hidden=!el.dataset.k.split(' ').includes(kk))}
+$('e_kind').onchange=showKinds;
+function openEd(id,preset){
+  const x=id?items.get(id):{id:uid(),created:Date.now(),title:'',text:'',...preset};if(!x)return;editing={...x,isNew:!id};
+  const v={title:x.title,kind:x.kind,area:x.area||'orders',due:x.due||'',prog:x.progress??'',amt:x.amount??'',sign:String(x.sign||-1),cat:x.cat||'',date:x.date||today(),start:x.start||'',end:x.end||'',day:x.day||'wd',text:x.text||'',who:x.who||''};
+  $('e_who').innerHTML='<option value="">Не назначен</option>'+[...members.entries()].map(([e,m])=>`<option value="${esc(e)}">${esc(m.name||e.split('@')[0])}</option>`).join('');
+  $('e_meta').textContent=x.createdBy?('Создал: '+(x.createdBy.name||x.createdBy.email)+(x.updatedBy&&x.updatedBy.uid!==x.createdBy.uid?' · изменил: '+(x.updatedBy.name||x.updatedBy.email):'')):'';
+  F.forEach(f=>$('e_'+f).value=v[f]);$('etitle').textContent=id?'Запись':'Новая запись';$('e_del').hidden=!id;showKinds();$('dlg').showModal();
+}
+$('ef').addEventListener('submit',e=>{
+  e.preventDefault();const x={...editing};const isNew=x.isNew;delete x.isNew;
+  x.title=$('e_title').value.trim()||'Без названия';x.kind=$('e_kind').value;x.area=$('e_area').value;x.text=$('e_text').value;
+  if(x.kind==='task'||x.kind==='goal')x.due=$('e_due').value;
+  if(x.kind==='task')x.who=$('e_who').value;
+  if(x.kind==='goal')x.progress=+$('e_prog').value||0;
+  if(x.kind==='money'||x.kind==='buy')x.amount=+$('e_amt').value||0;
+  if(x.kind==='money'){x.sign=+$('e_sign').value;x.cat=$('e_cat').value.trim()||'Прочее';x.date=$('e_date').value||today()}
+  if(x.kind==='block'){x.start=$('e_start').value;x.end=$('e_end').value;x.day=$('e_day').value}
+  if(x.kind==='task'||x.kind==='buy')x.done=!!x.done;
+  if(isNew)x.created=Date.now();
+  put(x);$('dlg').close();
+});
+$('e_cancel').onclick=()=>$('dlg').close();
+$('e_del').onclick=()=>{const id=editing?.id;$('dlg').close();if(id)del(id)};
+
+/* ---------- start ---------- */
+$('today').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+loadLS();drawAreas();render();status();
+navigator.storage?.persist?.();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
